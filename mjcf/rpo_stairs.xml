@@ -1,9 +1,9 @@
 <mujoco model="rpo">
 <compiler angle="radian" meshdir="../meshes/" eulerseq="zyx"/>
-<option timestep="0.001" iterations="100" solver="PGS" gravity="0 0 -9.81">
+<option timestep="0.005" integrator="implicitfast" iterations="100" solver="Newton" gravity="0 0 -9.81">
 <flag frictionloss="enable"/>
 </option>
-<size njmax="5000" nconmax="1000"/>
+<size memory="32M"/>
 <visual>
 <quality shadowsize="4096"/>
 <map znear="0.001" zfar="50"/>
@@ -11,7 +11,7 @@
 <default>
 <joint limited="true"/>
 <motor ctrllimited="true"/>
-<geom condim="4" contype="1" conaffinity="0" solref="0.001 2" friction="0.9 0.2 0.2" group="1"/>
+<geom condim="4" contype="1" conaffinity="1" solref="0.01 1" group="1"/>
 <equality solref="0.001 2"/>
 <default class="visualgeom">
 <geom material="visualgeom" condim="1" contype="0" conaffinity="0"/>
@@ -20,23 +20,23 @@
 <geom material="obstacle" condim="3" contype="1" conaffinity="15"/>
 </default>
 <default class="waist_joint_param">
-<joint damping="0.01" frictionloss="0.01" armature="0.01"/>
+<joint damping="0.01" frictionloss="0.1" armature="0.0556"/>
 </default>
 <default class="leg_joint_param">
-<joint damping="0.01" frictionloss="0.01" armature="0.01"/>
+<joint damping="0.01" frictionloss="0.1" armature="0.0556"/>
 </default>
 <default class="arm_joint_param">
-<joint damping="0.01" frictionloss="0.01" armature="0.01"/>
+<joint damping="0.01" frictionloss="0.1" armature="0.032"/>
 </default>
-<!-- Environment: stair box geoms use same solref as robot collision (was 0.02 → soft / visible sink vs plane). -->
+<!-- Stair box geoms use the same solref as robot collision. -->
 <default class="stair_tread">
 <geom type="box" condim="4" contype="1" conaffinity="15" friction="1 0.005 0.0001"
-      solref="0.001 2" margin="0" gap="0" priority="1"
+      solref="0.01 1" margin="0" gap="0" priority="1"
       material="mat_stair_tread" group="0"/>
 </default>
 <default class="stair_riser">
 <geom type="box" condim="4" contype="1" conaffinity="15" friction="1 0.005 0.0001"
-      solref="0.001 2" margin="0" gap="0" priority="1"
+      solref="0.01 1" margin="0" gap="0" priority="1"
       material="mat_stair_riser" group="0"/>
 </default>
 </default>
@@ -77,7 +77,7 @@
 <worldbody>
 <light directional="true" diffuse=".4 .4 .4" specular="0.1 0.1 0.1" pos="0 0 5.0" dir="0 0 -1" castshadow="false"/>
 <light directional="true" diffuse=".6 .6 .6" specular="0.2 0.2 0.2" pos="0 0 4" dir="0 0 -1"/>
-<geom name="ground" type="plane" size="0 0 1" pos="0.001 0 0" quat="1 0 0 0" material="matplane" condim="1" conaffinity="15" group="0"/>
+<geom name="ground" type="plane" size="0 0 1" pos="0.001 0 0" quat="1 0 0 0" material="matplane" condim="4" conaffinity="15" group="0"/>
 <!-- Parkour: 10cm pyramid ahead of robot spawn (+X), center 2.8 m from origin. -->
 <body name="stairs_pyramid_up" pos="2.8 0 0">
 <geom name="pyramid_riser_0_rs_1" class="stair_riser" pos="0.000000 -2.120000 0.050000" size="2.100000 0.020000 0.050000"/>
@@ -255,11 +255,11 @@
 <geom type="mesh" rgba="0.69804 0.69804 0.69804 1" mesh="left_knee_link"/>
 <body name="left_ankle_pitch_link" pos="0 -0.02085 -0.3">
 <inertial pos="0.0 0.0 0.0" mass="0.084" fullinertia="0.00000863 0.00000863 0.00001448 0.0 0.0 0.0"/>
-<joint name="left_ankle_pitch_joint" pos="0 0 0" axis="0 1 0" range="-0.6 0.6" class="leg_joint_param" frictionloss="0.05"/>
+<joint name="left_ankle_pitch_joint" pos="0 0 0" axis="0 1 0" range="-0.6 0.6" class="leg_joint_param" armature="0.064"/>
 <geom type="mesh" rgba="0.69804 0.69804 0.69804 1" mesh="left_ankle_pitch_link"/>
 <body name="left_ankle_roll_link">
 <inertial pos="0.01454282 0.00284825 -0.02908608" mass="0.33517651" fullinertia="0.00013432 0.00054303 0.00058883 0.00001389 0.00002909 -0.00001883"/>
-<joint name="left_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.5 0.5" class="leg_joint_param" frictionloss="0.05"/>
+<joint name="left_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.5 0.5" class="leg_joint_param" armature="0.064"/>
 <geom type="mesh" rgba="0.898039 0.917647 0.929412 1" mesh="left_ankle_roll_link"/>
 </body>
 </body>
@@ -285,11 +285,11 @@
 <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_knee_link"/>
 <body name="right_ankle_pitch_link" pos="0 0.0208500000000073 -0.299999999999986">
 <inertial pos="0 0 0" mass="0.084" fullinertia="0.00000863 0.00000863 0.00001448 0 0 0"/>
-<joint name="right_ankle_pitch_joint" pos="0 0 0" axis="0 1 0" range="-0.6 0.6" class="leg_joint_param" frictionloss="0.05"/>
+<joint name="right_ankle_pitch_joint" pos="0 0 0" axis="0 1 0" range="-0.6 0.6" class="leg_joint_param" armature="0.064"/>
 <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="right_ankle_pitch_link"/>
 <body name="right_ankle_roll_link">
 <inertial pos="0.01454282 -0.00284825 -0.02908608" mass="0.33517651" fullinertia="0.00013432 0.00054303 0.00058883 -0.00001388 0.00002909 0.00001883"/>
-<joint name="right_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.5 0.5" class="leg_joint_param" frictionloss="0.05"/>
+<joint name="right_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.5 0.5" class="leg_joint_param" armature="0.064"/>
 <geom type="mesh" rgba="0.898039 0.917647 0.929412 1" mesh="right_ankle_roll_link"/>
 </body>
 </body>
@@ -354,19 +354,23 @@
 </body>
 </body>
 </worldbody>
+<contact>
+  <exclude body1="left_knee_link" body2="left_ankle_roll_link"/>
+  <exclude body1="right_knee_link" body2="right_ankle_roll_link"/>
+</contact>
 <actuator>
 <motor name="left_thigh_yaw_joint" joint="left_thigh_yaw_joint" gear="1" ctrllimited="true" ctrlrange="-120 120"/>
 <motor name="left_thigh_roll_joint" joint="left_thigh_roll_joint" gear="1" ctrllimited="true" ctrlrange="-120 120"/>
 <motor name="left_thigh_pitch_joint" joint="left_thigh_pitch_joint" gear="1" ctrllimited="true" ctrlrange="-120 120"/>
 <motor name="left_knee_joint" joint="left_knee_joint" gear="1" ctrllimited="true" ctrlrange="-120 120"/>
-<motor name="left_ankle_pitch_joint" joint="left_ankle_pitch_joint" gear="1" ctrllimited="true" ctrlrange="-27 27"/>
-<motor name="left_ankle_roll_joint" joint="left_ankle_roll_joint" gear="1" ctrllimited="true" ctrlrange="-27 27"/>
+<motor name="left_ankle_pitch_joint" joint="left_ankle_pitch_joint" gear="1" ctrllimited="true" ctrlrange="-54 54"/>
+<motor name="left_ankle_roll_joint" joint="left_ankle_roll_joint" gear="1" ctrllimited="true" ctrlrange="-54 54"/>
 <motor name="right_thigh_yaw_joint" joint="right_thigh_yaw_joint" gear="1" ctrllimited="true" ctrlrange="-120 120"/>
 <motor name="right_thigh_roll_joint" joint="right_thigh_roll_joint" gear="1" ctrllimited="true" ctrlrange="-120 120"/>
 <motor name="right_thigh_pitch_joint" joint="right_thigh_pitch_joint" gear="1" ctrllimited="true" ctrlrange="-120 120"/>
 <motor name="right_knee_joint" joint="right_knee_joint" gear="1" ctrllimited="true" ctrlrange="-120 120"/>
-<motor name="right_ankle_pitch_joint" joint="right_ankle_pitch_joint" gear="1" ctrllimited="true" ctrlrange="-27 27"/>
-<motor name="right_ankle_roll_joint" joint="right_ankle_roll_joint" gear="1" ctrllimited="true" ctrlrange="-27 27"/>
+<motor name="right_ankle_pitch_joint" joint="right_ankle_pitch_joint" gear="1" ctrllimited="true" ctrlrange="-54 54"/>
+<motor name="right_ankle_roll_joint" joint="right_ankle_roll_joint" gear="1" ctrllimited="true" ctrlrange="-54 54"/>
 <motor name="torso_joint" joint="torso_joint" gear="1" ctrllimited="true" ctrlrange="-120 120"/>
 <motor name="left_arm_pitch_joint" joint="left_arm_pitch_joint" gear="1" ctrllimited="true" ctrlrange="-27 27"/>
 <motor name="left_arm_roll_joint" joint="left_arm_roll_joint" gear="1" ctrllimited="true" ctrlrange="-27 27"/>
